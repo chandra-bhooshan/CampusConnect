@@ -1,9 +1,37 @@
+# Java compiled files
+*.class
+*.jar
+*.war
+*.nar
+*.ear
+
+# Maven build output
 target/
+
+# Database files
 data/*.db
 data/*.db-shm
 data/*.db-wal
+
+# IDE files
 .idea/
 .vscode/
 *.iml
+
+# Environment and system files
 .env
 .DS_Store
+
+# Logs
+*.log
+
+# Other Java files
+*.ctxt
+.mtj.tmp/
+hs_err_pid*
+replay_pid*
+
+# Archives
+*.zip
+*.tar.gz
+*.rar
