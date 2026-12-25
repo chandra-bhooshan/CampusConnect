@@ -1,0 +1,13 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Students · CampusConnect</title><link rel="stylesheet" th:href="@{/css/style.css}"></head>
+<body><div class="app-shell"><div th:replace="~{fragments/sidebar :: sidebar}"></div><main class="main-area">
+<header class="topbar"><div><span class="eyebrow">PEOPLE DIRECTORY</span><h1>Students</h1><p class="page-subtitle">Manage student profiles and academic details.</p></div><a class="button button-primary" th:href="@{/students/new}">＋ Add student</a></header>
+<div th:if="${success}" class="alert success" th:text="${success}"></div><div th:if="${error}" class="alert error" th:text="${error}"></div>
+<section class="panel table-panel"><div class="panel-heading"><div><span class="eyebrow">DIRECTORY</span><h3>All students</h3></div><span class="count-pill" th:text="${#lists.size(students)} + ' records'">0 records</span></div>
+<div class="table-wrap"><table><thead><tr><th>STUDENT</th><th>DEPARTMENT</th><th>SEMESTER</th><th>ACTIONS</th></tr></thead><tbody>
+<tr th:each="student : ${students}"><td><div class="table-person"><div class="avatar avatar-soft" th:text="${student.name != null and !student.name.isEmpty() ? #strings.substring(student.name,0,1) : 'S'}">S</div><div><strong th:text="${student.name}">Name</strong><small th:text="${student.email}">email</small></div></div></td><td th:text="${student.department}">CSE</td><td><span class="semester-pill" th:text="'Semester ' + ${student.semester}">Semester 1</span></td><td><div class="actions"><a class="action-link action-transcript" th:href="@{/students/{id}/transcript(id=${student.id})}" target="_blank" title="Download Official Verifiable Transcript">📄 Transcript</a><a class="action-link" th:href="@{/students/edit/{id}(id=${student.id})}">Edit</a><form th:action="@{/students/delete/{id}(id=${student.id})}" method="post" onsubmit="return confirm('Delete this student?')"><button class="action-delete" type="submit">Delete</button></form></div></td></tr>
+<tr th:if="${#lists.isEmpty(students)}"><td colspan="4"><div class="empty-state compact"><h3>No student records</h3><p>Start by adding your first student.</p></div></td></tr>
+</tbody></table></div></section><footer class="footer">© 2026 CampusConnect <span>Built for better campus experiences.</span></footer>
+</main></div></body></html>

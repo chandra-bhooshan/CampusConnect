@@ -1,0 +1,13 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Course form · CampusConnect</title><link rel="stylesheet" th:href="@{/css/style.css}"></head>
+<body><div class="app-shell"><div th:replace="~{fragments/sidebar :: sidebar}"></div><main class="main-area">
+<header class="topbar"><div><span class="eyebrow">ACADEMIC CATALOG</span><h1 th:text="${pageTitle}">Add course</h1><p class="page-subtitle">Add course details to the academic catalog.</p></div><a class="button button-outline" th:href="@{/courses}">← Back to courses</a></header>
+<section class="form-layout"><div class="panel form-panel"><form th:action="@{/courses/save}" th:object="${course}" method="post"><input type="hidden" th:field="*{id}">
+<div class="form-heading"><span class="form-icon">▤</span><div><h3>Course information</h3><p>Fields marked with * are required.</p></div></div>
+<div class="form-grid"><div class="field"><label for="code">Course code *</label><input id="code" th:field="*{code}" placeholder="e.g. CS3201"><small class="field-error" th:errors="*{code}"></small></div>
+<div class="field"><label for="credits">Credits *</label><input id="credits" type="number" min="1" max="10" th:field="*{credits}" placeholder="3"><small class="field-error" th:errors="*{credits}"></small></div>
+<div class="field full"><label for="title">Course title *</label><input id="title" th:field="*{title}" placeholder="e.g. Database Management Systems"><small class="field-error" th:errors="*{title}"></small></div>
+<div class="field full"><label for="department">Department *</label><select id="department" th:field="*{department}"><option value="">Select department</option><option value="Computer Science">Computer Science</option><option value="Information Science">Information Science</option><option value="Electronics">Electronics</option><option value="Mechanical">Mechanical</option><option value="Civil">Civil</option><option value="Electrical">Electrical</option><option value="Other">Other</option></select><small class="field-error" th:errors="*{department}"></small></div></div>
+<div class="form-actions"><a class="button button-outline" th:href="@{/courses}">Cancel</a><button class="button button-primary" type="submit">Save course →</button></div></form></div>
+<aside class="form-tip"><div class="tip-spark">✦</div><h3>Build a clear course catalog.</h3><p>Use a unique course code and accurate credit value to keep enrollments consistent.</p></aside></section>
+<footer class="footer">© 2026 CampusConnect <span>Built for better campus experiences.</span></footer></main></div></body></html>

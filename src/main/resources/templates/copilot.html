@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CampusCopilot AI · CampusConnect</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <style>
+        .copilot-console-grid {
+            display: grid;
+            grid-template-columns: 1.6fr 1fr;
+            gap: 20px;
+            align-items: stretch;
+            min-height: calc(100vh - 180px);
+        }
+        .console-chat-card {
+            background: white;
+            border: 1px solid var(--line);
+            border-radius: 16px;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            box-shadow: 0 4px 18px rgba(32, 35, 58, 0.03);
+        }
+        .console-chat-header {
+            padding: 16px 22px;
+            border-bottom: 1px solid var(--line);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #fafafd;
+        }
+        .console-chat-header h3 {
+            margin: 0;
+            font: 700 15px 'Manrope', sans-serif;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #239b79;
+            box-shadow: 0 0 0 3px rgba(35, 155, 121, 0.2);
+            display: inline-block;
+        }
+        .console-messages {
+            flex: 1;
+            padding: 22px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            background: #ffffff;
+        }
+        .full-msg {
+            display: flex;
+            max-width: 82%;
+        }
+        .full-msg.user {
+            align-self: flex-end;
+        }
+        .full-msg.bot {
+            align-self: flex-start;
+        }
+        .full-bubble {
+            padding: 14px 18px;
+            border-radius: 14px;
+            font-size: 13px;
+            line-height: 1.6;
+        }
+        .full-msg.user .full-bubble {
+            background: #6558d3;
+            color: white;
+            border-bottom-right-radius: 3px;
+        }
+        .full-msg.bot .full-bubble {
+            background: #f7f7fc;
+            border: 1px solid #ebebf3;
+            color: #20233a;
+            border-bottom-left-radius: 3px;
+        }
+        .full-bubble h3 {
+            font: 700 15px 'Manrope', sans-serif;
+            margin: 0 0 8px;
+            color: #22233e;
+        }
+        .full-bubble ul, .full-bubble ol {
+            margin: 8px 0;
+            padding-left: 20px;
+        }
+        .full-bubble code {
+            background: #eae8fb;
+            color: #5144bd;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 12px;
+        }
+        .console-footer {
+            padding: 16px 20px;
+            background: #fafafd;
+            border-top: 1px solid var(--line);
+        }
+        .console-chips {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 12px;
+            overflow-x: auto;
+            white-space: nowrap;
+        }
+        .console-chip {
+            background: white;
+            border: 1px solid #e1e1ec;
+            color: #6558d3;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.15s;
+        }
+        .console-chip:hover {
+            background: #f0eeff;
+            border-color: #6558d3;
+        }
+        .console-input-row {
+            display: flex;
+            gap: 10px;
+        }
+        .console-input-row input {
+            flex: 1;
+            height: 46px;
+            border: 1px solid #e1e1ec;
+            border-radius: 10px;
+            padding: 0 16px;
+            font-size: 13px;
+            outline: none;
+            font-family: inherit;
+        }
+        .console-input-row input:focus {
+            border-color: #6558d3;
+            box-shadow: 0 0 0 3px rgba(101, 88, 211, 0.12);
+        }
+        .console-input-row button {
+            height: 46px;
+            padding: 0 22px;
+            background: #6558d3;
+            color: white;
+            border: 0;
+            border-radius: 10px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .console-input-row button:hover {
+            background: #5144bd;
+        }
+        .tools-card {
+            background: white;
+            border: 1px solid var(--line);
+            border-radius: 16px;
+            padding: 22px;
+            margin-bottom: 18px;
+        }
+        .tool-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            padding: 12px 0;
+            border-top: 1px solid #f2f2f7;
+        }
+        .tool-item:first-child {
+            border-top: 0;
+            padding-top: 0;
+        }
+        .tool-icon {
+            width: 32px;
+            height: 32px;
+            border-radius: 9px;
+            background: #f0eeff;
+            color: #6558d3;
+            display: grid;
+            place-items: center;
+            font-size: 15px;
+            flex-shrink: 0;
+        }
+        .tool-item strong {
+            display: block;
+            font-size: 13px;
+            margin-bottom: 3px;
+        }
+        .tool-item p {
+            margin: 0;
+            font-size: 11px;
+            color: var(--muted);
+            line-height: 1.4;
+        }
+        @media (max-width: 1050px) {
+            .copilot-console-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="app-shell">
+    <div th:replace="~{fragments/sidebar :: sidebar}"></div>
+
+    <main class="main-area">
+        <header class="topbar">
+            <div>
+                <span class="eyebrow">ARTIFICIAL INTELLIGENCE</span>
+                <h1>CampusCopilot Agent Console</h1>
+                <p class="page-subtitle">Autonomous Academic Advisor, At-Risk Early Warning, and Action Engine.</p>
+            </div>
+        </header>
+
+        <div class="copilot-console-grid">
+            <!-- Left: Interactive Agent Console -->
+            <div class="console-chat-card">
+                <div class="console-chat-header">
+                    <h3><span class="status-dot"></span> CampusCopilot Live Session</h3>
+                    <span class="count-pill">Dual-Mode Agent (Offline / LLM Ready)</span>
+                </div>
+
+                <div id="full-messages" class="console-messages">
+                    <div class="full-msg bot">
+                        <div class="full-bubble">
+                            <h3>👋 Welcome to the CampusCopilot AI Workspace!</h3>
+                            <p>I am your autonomous campus agent. Here are things you can test right now:</p>
+                            <ul>
+                                <li><strong>Campus Overview:</strong> <em>"Show me campus statistics"</em></li>
+                                <li><strong>Academic Advising:</strong> <em>"Recommend courses for student"</em></li>
+                                <li><strong>Early Warnings:</strong> <em>"Find at-risk students with low credit loads"</em></li>
+                                <li><strong>Direct Enrollment Action:</strong> <em>"Enroll Alice in CS101"</em></li>
+                                <li><strong>Instant Transcripts:</strong> <em>"Get transcript for John"</em></li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="console-footer">
+                    <div class="console-chips">
+                        <button class="console-chip" onclick="executePrompt('Show campus overview')">📊 Campus Overview</button>
+                        <button class="console-chip" onclick="executePrompt('Recommend courses')">🎯 Course Recommendations</button>
+                        <button class="console-chip" onclick="executePrompt('Find at-risk students')">⚠️ Early Warning Audit</button>
+                        <button class="console-chip" onclick="executePrompt('Help')">💡 Capabilities Guide</button>
+                    </div>
+
+                    <form id="full-chat-form" class="console-input-row" onsubmit="handleFormSubmit(event)">
+                        <input type="text" id="full-chat-input" placeholder="Give an instruction or question (e.g. 'Recommend courses for Alice')..." required autocomplete="off">
+                        <button type="submit">Run Action ➤</button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Right: Available Tools & Agent Capabilities -->
+            <div>
+                <div class="tools-card">
+                    <span class="eyebrow">AGENT CAPABILITIES</span>
+                    <h3 style="font: 700 16px Manrope; margin: 4px 0 16px;">Active Autonomous Tools</h3>
+
+                    <div class="tool-item">
+                        <div class="tool-icon">📊</div>
+                        <div>
+                            <strong>Campus Analytics Tool</strong>
+                            <p>Computes department breakdowns, enrollments, and academic metrics.</p>
+                        </div>
+                    </div>
+
+                    <div class="tool-item">
+                        <div class="tool-icon">🎯</div>
+                        <div>
+                            <strong>Curriculum Recommender</strong>
+                            <p>Audits student progress and suggests next optimal courses & electives.</p>
+                        </div>
+                    </div>
+
+                    <div class="tool-item">
+                        <div class="tool-icon">⚠️</div>
+                        <div>
+                            <strong>At-Risk Student Detector</strong>
+                            <p>Identifies students with credit deficits or zero course enrollments.</p>
+                        </div>
+                    </div>
+
+                    <div class="tool-item">
+                        <div class="tool-icon">⚡</div>
+                        <div>
+                            <strong>Database Action Tool</strong>
+                            <p>Directly executes enrollments and updates student records safely.</p>
+                        </div>
+                    </div>
+
+                    <div class="tool-item">
+                        <div class="tool-icon">🔐</div>
+                        <div>
+                            <strong>Credential & QR Linker</strong>
+                            <p>Retrieves verified PDF transcripts and public verification QR links.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="tools-card">
+                    <span class="eyebrow">SYSTEM ARCHITECTURE</span>
+                    <h3 style="font: 700 15px Manrope; margin: 4px 0 12px;">Reliability Guarantee</h3>
+                    <p style="font-size: 12px; color: var(--muted); line-height: 1.6; margin: 0 0 12px;">
+                        CampusCopilot operates in a <strong>Dual-Mode Architecture</strong>:
+                    </p>
+                    <ul style="font-size: 11px; color: #555970; padding-left: 18px; margin: 0; line-height: 1.7;">
+                        <li><strong>Built-in Semantic & Tool Engine:</strong> 100% offline, guaranteed zero-downtime execution for evaluations and live demos.</li>
+                        <li><strong>Optional Generative LLM:</strong> Configure <code>ai.gemini.api-key</code> in <code>application.properties</code> for full generative reasoning.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <footer class="footer">
+            © 2026 CampusConnect <span>Intelligent Academic AI Agent Platform.</span>
+        </footer>
+    </main>
+</div>
+
+<script>
+    const messagesContainer = document.getElementById('full-messages');
+    const inputEl = document.getElementById('full-chat-input');
+
+    function handleFormSubmit(e) {
+        e.preventDefault();
+        const text = inputEl.value.trim();
+        if (!text) return;
+        inputEl.value = '';
+        executePrompt(text);
+    }
+
+    function executePrompt(text) {
+        appendUserMessage(text);
+        const typingEl = appendTypingIndicator();
+        scrollToBottom();
+
+        fetch('/api/agent/chat', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ message: text })
+        })
+        .then(res => res.json())
+        .then(data => {
+            typingEl.remove();
+            appendBotMessage(data.reply, data.actions);
+            scrollToBottom();
+        })
+        .catch(err => {
+            typingEl.remove();
+            appendBotMessage('⚠️ Failed to connect to agent service.');
+            scrollToBottom();
+        });
+    }
+
+    function appendUserMessage(text) {
+        const div = document.createElement('div');
+        div.className = 'full-msg user';
+        div.innerHTML = `<div class="full-bubble">${escapeHtml(text)}</div>`;
+        messagesContainer.appendChild(div);
+    }
+
+    function appendBotMessage(markdownText, actions) {
+        const div = document.createElement('div');
+        div.className = 'full-msg bot';
+
+        let formatted = formatSimpleMarkdown(markdownText);
+        let actionsHtml = '';
+
+        if (actions && actions.length > 0) {
+            actionsHtml = '<div style="display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px;">';
+            actions.forEach(a => {
+                if (a.url && a.url.startsWith('#query:')) {
+                    const q = a.url.replace('#query:', '');
+                    actionsHtml += `<button class="copilot-action-btn ${a.style || ''}" onclick="executePrompt('${escapeJs(q)}')">${escapeHtml(a.label)}</button>`;
+                } else if (a.url) {
+                    actionsHtml += `<a href="${a.url}" class="copilot-action-btn ${a.style || ''}">${escapeHtml(a.label)}</a>`;
+                }
+            });
+            actionsHtml += '</div>';
+        }
+
+        div.innerHTML = `<div class="full-bubble">${formatted}${actionsHtml}</div>`;
+        messagesContainer.appendChild(div);
+    }
+
+    function appendTypingIndicator() {
+        const div = document.createElement('div');
+        div.className = 'full-msg bot';
+        div.innerHTML = `<div class="full-bubble" style="color: #8b8ea5;"><span>✦ CampusCopilot is analyzing records...</span></div>`;
+        messagesContainer.appendChild(div);
+        return div;
+    }
+
+    function scrollToBottom() {
+        messagesContainer.scrollTop = messagesContainer.scrollHeight;
+    }
+
+    function escapeHtml(text) {
+        const div = document.createElement('div');
+        div.textContent = text;
+        return div.innerHTML;
+    }
+
+    function escapeJs(str) {
+        return str.replace(/'/g, "\\'");
+    }
+
+    function formatSimpleMarkdown(txt) {
+        if (!txt) return '';
+        let html = escapeHtml(txt);
+        html = html.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+        html = html.replace(/\*(.*?)\*/g, '<em>$1</em>');
+        html = html.replace(/`(.*?)`/g, '<code>$1</code>');
+        html = html.replace(/^### (.*$)/gim, '<h3>$1</h3>');
+        html = html.replace(/^[•\-] (.*$)/gim, '<li>$1</li>');
+        html = html.replace(/^(\d+)\. (.*$)/gim, '<li>$2</li>');
+        html = html.replace(/(<li>.*?<\/li>)+/gs, '<ul>$&</ul>');
+        html = html.replace(/\n\n/g, '<br><br>');
+        html = html.replace(/\n/g, '<br>');
+        return html;
+    }
+</script>
+</body>
+</html>

@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard · CampusConnect</title><link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div class="app-shell">
+    <div th:replace="~{fragments/sidebar :: sidebar}"></div>
+    <main class="main-area">
+        <header class="topbar">
+            <div><span class="eyebrow">OVERVIEW</span><h1>Dashboard</h1></div>
+            <div class="top-actions"><span class="date-pill">✦ &nbsp; Academic workspace</span><div class="avatar">CC</div></div>
+        </header>
+        <section class="welcome-banner">
+            <div class="welcome-copy"><span class="welcome-tag">YOUR CAMPUS, CONNECTED</span>
+                <h2>Good day, Admin <span>✦</span></h2>
+                <p>Here's what's happening across your academic community.</p>
+                <a class="button button-light" th:href="@{/students/new}">＋ Add a student</a>
+            </div>
+            <div class="banner-art"><div class="orbit orbit-one"></div><div class="orbit orbit-two"></div><div class="art-cap">✦</div><div class="art-card">CC</div></div>
+        </section>
+        <section class="stats-grid">
+            <article class="stat-card"><div class="stat-top"><span class="stat-icon purple">♙</span><span class="stat-note">STUDENT RECORDS</span></div><strong th:text="${studentCount}">0</strong><p>Total students</p></article>
+            <article class="stat-card"><div class="stat-top"><span class="stat-icon blue">▤</span><span class="stat-note">COURSE CATALOG</span></div><strong th:text="${courseCount}">0</strong><p>Active courses</p></article>
+            <article class="stat-card"><div class="stat-top"><span class="stat-icon green">⇄</span><span class="stat-note">ACADEMIC ACTIVITY</span></div><strong th:text="${enrollmentCount}">0</strong><p>Total enrollments</p></article>
+        </section>
+        <section class="content-grid">
+            <div class="panel recent-panel">
+                <div class="panel-heading"><div><span class="eyebrow">LATEST ADDITIONS</span><h3>Recent students</h3></div><a class="text-link" th:href="@{/students}">View all →</a></div>
+                <div th:if="${#lists.isEmpty(recentStudents)}" class="empty-state"><div class="empty-icon">♙</div><h3>No students yet</h3><p>Add your first student to get started.</p><a class="button button-primary" th:href="@{/students/new}">Add student</a></div>
+                <div class="student-list" th:unless="${#lists.isEmpty(recentStudents)}">
+                    <div class="student-row" th:each="student : ${recentStudents}">
+                        <div class="avatar avatar-soft" th:text="${student.name != null and !student.name.isEmpty() ? #strings.substring(student.name,0,1) : 'S'}">S</div>
+                        <div class="student-info"><strong th:text="${student.name}">Student name</strong><small th:text="${student.email}">email</small></div>
+                        <span class="department-chip" th:text="${student.department}">Department</span>
+                    </div>
+                </div>
+            </div>
+            <div class="panel quick-panel"><span class="eyebrow">QUICK ACCESS</span><h3>Make something happen</h3><p>Jump straight into the tasks you do most.</p>
+                <a class="quick-link" th:href="@{/students/new}"><span class="quick-symbol purple">＋</span><span><strong>Add a student</strong><small>Create a student profile</small></span><b>→</b></a>
+                <a class="quick-link" th:href="@{/courses/new}"><span class="quick-symbol blue">▤</span><span><strong>Create a course</strong><small>Add to your course catalog</small></span><b>→</b></a>
+                <a class="quick-link" th:href="@{/enrollments}"><span class="quick-symbol green">⇄</span><span><strong>Manage enrollment</strong><small>Connect students to courses</small></span><b>→</b></a>
+            </div>
+        </section>
+        <footer class="footer">© 2026 CampusConnect <span>Built for better campus experiences.</span></footer>
+    </main>
+</div>
+</body></html>

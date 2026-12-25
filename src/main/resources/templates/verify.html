@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Verify Credential · CampusConnect</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <style>
+        .verify-card {
+            background: white;
+            border: 1px solid var(--line);
+            border-radius: 16px;
+            padding: 28px;
+            margin-bottom: 24px;
+        }
+        .verify-search-box {
+            display: flex;
+            gap: 12px;
+            max-width: 600px;
+            margin-top: 15px;
+        }
+        .verify-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 16px;
+            border-radius: 30px;
+            font-weight: 700;
+            font-size: 13px;
+            letter-spacing: 0.5px;
+        }
+        .badge-verified {
+            background: #e7f7f1;
+            color: #1f8a69;
+            border: 1px solid #c2ede0;
+        }
+        .badge-failed {
+            background: #fff0f0;
+            color: #bd555c;
+            border: 1px solid #f9d3d5;
+        }
+        .cred-meta-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 16px;
+            margin: 20px 0;
+        }
+        .cred-meta-item {
+            background: #fafafd;
+            border: 1px solid var(--line);
+            border-radius: 10px;
+            padding: 14px;
+        }
+        .cred-meta-item small {
+            display: block;
+            font-size: 10px;
+            letter-spacing: 1px;
+            font-weight: 700;
+            color: var(--muted);
+            margin-bottom: 4px;
+            text-transform: uppercase;
+        }
+        .cred-meta-item strong {
+            font-size: 14px;
+            color: var(--ink);
+        }
+        .hash-code {
+            background: #22233e;
+            color: #7ce7c5;
+            padding: 12px 16px;
+            border-radius: 8px;
+            font-family: monospace;
+            font-size: 11px;
+            word-break: break-all;
+            margin-top: 8px;
+            letter-spacing: 0.5px;
+        }
+        .verify-hero {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 16px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid var(--line);
+        }
+        .action-transcript {
+            color: var(--purple);
+            font-weight: 700;
+        }
+        .action-transcript:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+<div class="app-shell">
+    <div th:replace="~{fragments/sidebar :: sidebar}"></div>
+
+    <main class="main-area">
+        <header class="topbar">
+            <div>
+                <span class="eyebrow">CREDENTIAL REGISTRY</span>
+                <h1>Verify Credential</h1>
+                <p class="page-subtitle">Instant cryptographic verification of official student academic transcripts.</p>
+            </div>
+        </header>
+
+        <!-- Search Bar Section -->
+        <section class="verify-card">
+            <h3 style="font: 700 16px Manrope; margin: 0 0 8px;">Check Transcript Authenticity</h3>
+            <p style="color: var(--muted); font-size: 12px; margin: 0;">Enter the unique Credential ID found on the official transcript or scan result.</p>
+
+            <form th:action="@{/verify/search}" method="post" class="verify-search-box">
+                <input type="text" name="credentialId" th:value="${searchedId}" class="field input"
+                       placeholder="e.g. CC-0001-A48BC3" required
+                       style="flex: 1; height: 44px; border: 1px solid #e7e7ef; border-radius: 8px; padding: 0 14px; font-size: 13px;">
+                <button type="submit" class="button button-primary" style="height: 44px; padding: 0 24px;">
+                    Verify Record
+                </button>
+            </form>
+        </section>
+
+        <!-- Success Result: Verified Record -->
+        <section th:if="${hasSearched and verified}" class="verify-card" style="border-top: 4px solid #239b79;">
+            <div class="verify-hero">
+                <div>
+                    <span class="verify-badge badge-verified">
+                        <span>✔</span> OFFICIALLY VERIFIED & AUTHENTIC
+                    </span>
+                    <h2 style="font: 800 22px Manrope; margin: 12px 0 4px;" th:text="${student.name}">Student Name</h2>
+                    <p style="color: var(--muted); font-size: 12px; margin: 0;">
+                        Issued by CampusConnect Academic Registry ·
+                        <span th:text="${#temporals.format(credential.issuedAt, 'MMMM dd, yyyy HH:mm')}">Date</span>
+                    </p>
+                </div>
+                <a class="button button-primary" th:href="@{/students/{id}/transcript(id=${student.id})}" target="_blank">
+                    📄 Download Official PDF
+                </a>
+            </div>
+
+            <!-- Student & Credential Meta -->
+            <div class="cred-meta-grid">
+                <div class="cred-meta-item">
+                    <small>Credential ID</small>
+                    <strong th:text="${credential.credentialId}" style="color: var(--purple);">CC-0001-XXXX</strong>
+                </div>
+                <div class="cred-meta-item">
+                    <small>Student Email</small>
+                    <strong th:text="${student.email}">email@campus.edu</strong>
+                </div>
+                <div class="cred-meta-item">
+                    <small>Department</small>
+                    <strong th:text="${student.department}">Computer Science</strong>
+                </div>
+                <div class="cred-meta-item">
+                    <small>Current Standing</small>
+                    <strong th:text="'Semester ' + ${student.semester} + ' · Active'">Semester 1</strong>
+                </div>
+                <div class="cred-meta-item">
+                    <small>Courses Completed</small>
+                    <strong th:text="${credential.totalCourses} + ' Courses'">0 Courses</strong>
+                </div>
+                <div class="cred-meta-item">
+                    <small>Total Credits</small>
+                    <strong th:text="${credential.totalCredits} + ' Credits'">0 Credits</strong>
+                </div>
+            </div>
+
+            <!-- Enrolled Courses Breakdown -->
+            <h3 style="font: 700 15px Manrope; margin: 24px 0 12px;">Verified Course Records</h3>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                    <tr>
+                        <th>COURSE CODE</th>
+                        <th>COURSE TITLE</th>
+                        <th>CREDITS</th>
+                        <th>ENROLLED DATE</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="enrollment : ${enrollments}">
+                        <td><strong th:text="${enrollment.course.code}">CS101</strong></td>
+                        <td th:text="${enrollment.course.title}">Data Structures</td>
+                        <td><span class="count-pill" th:text="${enrollment.course.credits} + ' Credits'">3 Credits</span></td>
+                        <td th:text="${enrollment.enrolledOn}">2026-11-16</td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(enrollments)}">
+                        <td colspan="4" style="text-align: center; color: var(--muted); padding: 15px;">
+                            No course records found for this student.
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Cryptographic Fingerprint -->
+            <div style="margin-top: 24px; padding-top: 18px; border-top: 1px solid var(--line);">
+                <small style="font-size: 10px; letter-spacing: 1px; font-weight: 700; color: var(--muted); text-transform: uppercase;">
+                    SHA-256 Cryptographic Digital Fingerprint
+                </small>
+                <div class="hash-code" th:text="${credential.documentHash}">
+                    0000000000000000000000000000000000000000000000000000000000000000
+                </div>
+            </div>
+        </section>
+
+        <!-- Failure Result: Credential Not Found -->
+        <section th:if="${hasSearched and not verified}" class="verify-card" style="border-top: 4px solid #bd555c;">
+            <div style="text-align: center; padding: 25px 15px;">
+                <span class="verify-badge badge-failed" style="margin-bottom: 12px;">
+                    ✖ CREDENTIAL NOT FOUND OR UNVERIFIED
+                </span>
+                <h3 style="font: 800 20px Manrope; margin: 8px 0;">Record Verification Failed</h3>
+                <p style="color: var(--muted); font-size: 13px; max-width: 500px; margin: 0 auto 16px;">
+                    We could not find any active, authentic academic credential matching <strong th:text="${searchedId}" style="color: var(--ink);">ID</strong> in our registry.
+                </p>
+                <p style="color: #8b8ea5; font-size: 11px;">
+                    Please double-check the ID for typographical errors or verify that the document was issued by CampusConnect.
+                </p>
+            </div>
+        </section>
+
+        <!-- Informational Welcome Box (shown when no search has been performed) -->
+        <section th:if="${not hasSearched}" class="verify-card">
+            <div style="display: flex; gap: 20px; align-items: center; flex-wrap: wrap;">
+                <div style="font-size: 40px; color: var(--purple);">✦</div>
+                <div style="flex: 1; min-width: 250px;">
+                    <h3 style="font: 700 16px Manrope; margin: 0 0 6px;">How Verification Works</h3>
+                    <p style="color: var(--muted); font-size: 12px; line-height: 1.6; margin: 0;">
+                        Every transcript generated by CampusConnect is embedded with a SHA-256 cryptographic seal and a unique QR code.
+                        When employers, universities, or recruiters scan the QR code with their mobile device or enter the Credential ID above,
+                        it validates live against the database to guarantee the credentials have not been modified or falsified.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <footer class="footer">
+            © 2026 CampusConnect <span>Secure Academic Credential Registry.</span>
+        </footer>
+    </main>
+</div>
+</body>
+</html>

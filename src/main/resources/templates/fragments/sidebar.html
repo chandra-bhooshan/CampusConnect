@@ -1,0 +1,27 @@
+<aside class="sidebar" th:fragment="sidebar">
+    <a class="brand" th:href="@{/}">
+        <span class="brand-mark">C</span>
+        <span>campus<span class="brand-light">connect</span></span>
+    </a>
+    <div class="side-label">WORKSPACE</div>
+    <nav class="side-nav">
+        <a th:href="@{/}" th:classappend="${activePage == 'dashboard'} ? ' active' : ''"><span>▦</span> Dashboard</a>
+        <a th:href="@{/students}" th:classappend="${activePage == 'students'} ? ' active' : ''"><span>♙</span> Students</a>
+        <a th:href="@{/courses}" th:classappend="${activePage == 'courses'} ? ' active' : ''"><span>▤</span> Courses</a>
+        <a th:href="@{/enrollments}" th:classappend="${activePage == 'enrollments'} ? ' active' : ''"><span>⇄</span> Enrollments</a>
+        <a th:href="@{/verify}" th:classappend="${activePage == 'verify'} ? ' active' : ''"><span>✔</span> Verify Credential</a>
+        <a th:href="@{/copilot}" th:classappend="${activePage == 'copilot'} ? ' active' : ''"><span>✦</span> CampusCopilot</a>
+    </nav>
+    <div class="sidebar-bottom">
+        <div class="help-card">
+            <div class="help-icon">✦</div>
+            <strong>Need a hand?</strong>
+            <p>Keep your campus records organized and up to date.</p>
+        </div>
+        <div class="profile-mini">
+            <div class="avatar">CC</div>
+            <div><strong>Campus Admin</strong><small>Administrator</small></div>
+        </div>
+    </div>
+</aside>
+<div th:replace="~{fragments/copilot-widget :: copilot-widget}"></div>
